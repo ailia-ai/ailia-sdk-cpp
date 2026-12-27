@@ -19,7 +19,7 @@
 /* 呼び出し規約 */
 
 #if defined(_WIN64) || defined(_M_X64) || defined(__amd64__) || defined(__x86_64__) || defined(__APPLE__) || \
-    defined(__ANDROID__) || defined(ANDROID) || defined(__linux__) || defined(NN_NINTENDO_SDK)
+    defined(__ANDROID__) || defined(ANDROID) || defined(__linux__) || defined(__QNX__) || defined(NN_NINTENDO_SDK)
 #define AILIA_API
 #else
 #define AILIA_API __stdcall
@@ -351,6 +351,19 @@ extern "C" {
  * @remark AILIANetwork instance cannot load models multiple times.
  */
 #define AILIA_STATUS_ALREADY_LOADED (-24)
+/**
+ * \~japanese
+ * @def AILIA_STATUS_DYNAMIC_SHAPE_UNSUPPORTED
+ * @brief 動的な入力形状に対応していないことを示す
+ * @remark
+ * 入力形状を固定して推論する環境 (QNN など) で、推論後に入力形状を変更しようとしました。この環境は動的な入力形状に対応していません。入力形状を変更する場合は AILIANetwork インスタンスを作り直してください。
+ *
+ * \~english
+ * @def AILIA_STATUS_DYNAMIC_SHAPE_UNSUPPORTED
+ * @brief Dynamic input shape is not supported
+ * @remark The input shape was changed after inference on an environment that runs with a fixed input shape (such as QNN). This environment does not support dynamic input shapes. To change the input shape, recreate the AILIANetwork instance.
+ */
+#define AILIA_STATUS_DYNAMIC_SHAPE_UNSUPPORTED (-25)
 /**
  * \~japanese
  * @def AILIA_STATUS_OTHER_ERROR
@@ -1443,11 +1456,14 @@ int AILIA_API ailiaFinalize(void);
 #define AILIA_ENVIRONMENT_TYPE_CPU (0)
 #define AILIA_ENVIRONMENT_TYPE_BLAS (1)
 #define AILIA_ENVIRONMENT_TYPE_GPU (2)
+#define AILIA_ENVIRONMENT_TYPE_NPU (4)
 
 #define AILIA_ENVIRONMENT_BACKEND_NONE (0)
 #define AILIA_ENVIRONMENT_BACKEND_CUDA (2)
 #define AILIA_ENVIRONMENT_BACKEND_MPS (3)
 #define AILIA_ENVIRONMENT_BACKEND_VULKAN (6)
+#define AILIA_ENVIRONMENT_BACKEND_QNN (7)
+#define AILIA_ENVIRONMENT_BACKEND_NEURON_ADAPTER (8)
 
 #define AILIA_ENVIRONMENT_PROPERTY_NORMAL (0)
 /**
@@ -1478,10 +1494,10 @@ typedef struct _AILIAEnvironment {
 	int id;
 	/**
 	 * \~japanese
-	 * 環境の種別( \ref AILIA_ENVIRONMENT_TYPE_CPU  or BLAS or GPU)
+	 * 環境の種別( \ref AILIA_ENVIRONMENT_TYPE_CPU  or BLAS or GPU or NPU)
 	 *
 	 * \~english
-	 * The type of the inference backend ( \ref AILIA_ENVIRONMENT_TYPE_CPU , BLAS, or GPU)
+	 * The type of the inference backend ( \ref AILIA_ENVIRONMENT_TYPE_CPU , BLAS, GPU, or NPU)
 	 */
 	int type;
 	/**
